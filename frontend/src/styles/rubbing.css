@@ -1,0 +1,11 @@
+.app[data-state=RUBBING] .header-status,
+.app[data-state=RUBBING] .status-panel{background:#ffe600}
+.app[data-state=RUBBING] .camera-card{border-color:#ffe600;box-shadow:6px 6px #000,0 0 0 3px #000}
+.rubbing-banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 30px);background:#ffe600;border:3px solid #000;box-shadow:4px 4px #000;color:#000;font:700 clamp(11px,1.5vw,18px) 'JetBrains Mono',monospace;text-align:center;padding:9px 13px;z-index:3}
+.eye-signal-card{display:flex;justify-content:space-between;gap:10px;margin-top:17px;padding:10px 13px;background:#38dbff;border:3px solid #000;box-shadow:6px 6px #000;font:700 9px 'JetBrains Mono',monospace}
+.app[data-state=RUBBING] .eye-signal-card{background:#ffe600}
+.stats-grid{grid-template-columns:repeat(4,1fr)}
+.stats-grid strong{font-size:22px}
+.stats-grid small{font-size:8px}
+.rub-icon{background:#ffe600;font-size:13px}
+@media(max-width:570px){.eye-signal-card{font-size:8px}.stats-grid strong{font-size:20px}.stats-grid small{font-size:7px}}

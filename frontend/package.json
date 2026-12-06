@@ -1,0 +1,14 @@
+{
+  "name": "vigilante-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host localhost --port 4321",
+    "build": "astro build",
+    "preview": "astro preview --host localhost --port 4321",
+    "check": "astro check"
+  },
+  "dependencies": { "astro": "^7.4.14" },
+  "devDependencies": { "@astrojs/check": "^0.9.5", "typescript": "^5.9.0" }
+}

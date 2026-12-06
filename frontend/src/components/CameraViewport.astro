@@ -1,0 +1,24 @@
+<section class="left-column" aria-label="Kamera dan kontrol">
+  <div class="section-heading"><div><span class="section-number">01 /</span><h2>LIVE FEED</h2></div><span id="feed-label" class="section-suffix">CAMERA DISCONNECTED</span></div>
+  <div id="camera-card" class="camera-card">
+    <div class="camera-topline"><span><i id="live-dot" class="live-dot"></i><span id="camera-top-label">CAMERA // OFFLINE</span></span><span>PYTHON CV BACKEND <b>●</b> LOCAL</span></div>
+    <div class="video-stage">
+      <img id="video-feed" alt="Video webcam dengan anotasi landmark mata dan mulut" hidden />
+      <div class="stage-grid" aria-hidden="true"></div>
+      <div id="stage-placeholder" class="stage-placeholder">
+        <div class="eye-graphic" aria-hidden="true"><svg viewBox="0 0 154 88" fill="none"><path d="M5 44C21 19 44 5 77 5C110 5 133 19 149 44C133 69 110 83 77 83C44 83 21 69 5 44Z" stroke="currentColor" stroke-width="5"/><circle cx="77" cy="44" r="22" stroke="currentColor" stroke-width="5"/><circle cx="77" cy="44" r="8" fill="currentColor"/></svg><span class="cross cross-a">+</span><span class="cross cross-b">+</span></div>
+        <span id="placeholder-kicker" class="placeholder-kicker">SYSTEM IDLE // CAMERA STANDBY</span>
+        <h3 id="placeholder-title">CAMERA IS OFFLINE</h3>
+        <p id="placeholder-description">Jalankan backend Python, lalu aktifkan kamera untuk memulai pemantauan.</p>
+        <button id="stage-start" class="button button-yellow stage-button" type="button">▶ START MONITORING <span>↗</span></button>
+      </div>
+      <div id="danger-banner" class="danger-banner" role="alert" hidden>[!] DROWSINESS DETECTED — WAKE UP!</div>
+      <div id="rubbing-banner" class="rubbing-banner" role="alert" hidden>[!] EYE RUBBING DETECTED — TAKE A BREAK!</div>
+      <div id="face-hint" class="face-hint" hidden>WAJAH TIDAK TERDETEKSI — HADAPKAN WAJAH KE KAMERA</div>
+      <div class="stage-corner tl"></div><div class="stage-corner tr"></div><div class="stage-corner bl"></div><div class="stage-corner br"></div>
+    </div>
+    <div class="camera-bottomline"><span id="frame-time">NO SIGNAL</span><span id="landmark-count">0 LANDMARKS</span><span id="camera-resolution">— × —</span></div>
+  </div>
+  <div class="action-bar"><button id="main-action" class="button button-yellow primary-action" type="button">▶ START MONITORING</button><button id="test-alarm" class="button button-white" type="button">♫ TEST ALARM</button><button id="mute-alarm" class="button button-white" type="button" aria-pressed="false">◖ MUTE</button><button id="reset-stats" class="button button-white" type="button">↺ RESET</button></div>
+  <div class="privacy-note"><span class="privacy-icon">✳</span><span><strong>LOCAL SYSTEM.</strong> Kamera diproses oleh backend Python di komputer ini. MJPEG dikirim ke browser lokal.</span></div>
+</section>

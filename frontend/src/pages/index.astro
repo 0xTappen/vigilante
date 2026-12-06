@@ -1,0 +1,18 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import CameraViewport from '../components/CameraViewport.astro';
+import TelemetryPanel from '../components/TelemetryPanel.astro';
+import CalibrationPanel from '../components/CalibrationPanel.astro';
+---
+<Layout>
+  <div id="app" class="app" data-state="IDLE">
+    <Header />
+    <main class="shell">
+      <section class="hero-intro" aria-label="Pengantar"><div><div class="eyebrow"><span class="eyebrow-square"></span> COMPUTER VISION / LIVE MONITORING</div><h1>STAY <span>SHARP.</span><br />STAY AWAKE.</h1><p>Deteksi tanda kantuk melalui webcam, dianalisis oleh Python secara langsung di komputer Anda.</p></div><div class="hero-stamp" aria-hidden="true"><span>YOUR EYES.</span><span>OUR WATCH.</span><b>↗</b></div></section>
+      <div class="workspace"><CameraViewport /><aside class="right-column" aria-label="Telemetri dan kalibrasi"><TelemetryPanel /><CalibrationPanel /></aside></div>
+      <footer><span>VIGILANTE © 2026</span><span>BUILT FOR AWARENESS. MADE WITH COMPUTER VISION.</span><span>SYS // V1.0.0</span></footer>
+    </main>
+  </div>
+</Layout>
+<script>import '../scripts/monitor';</script>
