@@ -1,4 +1,11 @@
 type State = 'IDLE' | 'PAUSED' | 'AWAKE' | 'RUBBING' | 'DROWSY';
+type PersonTelemetry = {
+  id: number; state: 'AWAKE' | 'RUBBING' | 'DROWSY';
+  ear: number | null; left_ear: number | null; right_ear: number | null;
+  mar: number | null; eyes_closed: boolean; closed_duration: number;
+  hand_near_eye: boolean; rubbing_detected: boolean;
+  alert_count: number; blink_count: number; yawn_count: number; rub_count: number;
+};
 type Telemetry = {
   state: State; ear: number | null; left_ear: number | null; right_ear: number | null;
   mar: number | null; eyes_closed: boolean; rubbing_detected: boolean;
@@ -6,6 +13,8 @@ type Telemetry = {
   alert_count: number; yawn_count: number; blink_count: number; rub_count: number; fps: number;
   show_landmarks: boolean; ear_threshold: number; mar_threshold: number;
   alarm_duration: number; rub_motion_threshold: number;
+  people: PersonTelemetry[]; face_count: number; max_faces: number;
+  primary_person_id: number | null;
   face_detected: boolean; landmark_count: number;
   frame_width: number; frame_height: number; error: string | null;
 };
@@ -32,6 +41,7 @@ const nodes = {
   closureValue: el('closure-value'), closureLimit: el('closure-limit'), closureBar: el('closure-bar'),
   alertCount: el('alert-count'), yawnCount: el('yawn-count'), blinkCount: el('blink-count'),
   rubCount: el('rub-count'), eyeCondition: el('eye-condition'), handCondition: el('hand-condition'),
+  peopleCount: el('people-count'), peopleList: el('people-list'), focusLabel: el('focus-label'),
   earSlider: el<HTMLInputElement>('ear-slider'), marSlider: el<HTMLInputElement>('mar-slider'),
   durationSlider: el<HTMLInputElement>('duration-slider'), rubSlider: el<HTMLInputElement>('rub-slider'),
   earOutput: el('ear-output'), marOutput: el('mar-output'),
@@ -45,6 +55,7 @@ let data: Telemetry = {
   alert_count: 0, yawn_count: 0, blink_count: 0, rub_count: 0, fps: 0,
   show_landmarks: true, ear_threshold: 0.26, mar_threshold: 0.60,
   alarm_duration: 1.5, rub_motion_threshold: 0.55,
+  people: [], face_count: 0, max_faces: 4, primary_person_id: null,
   face_detected: false, landmark_count: 0,
   frame_width: 0, frame_height: 0, error: null,
 };
@@ -111,6 +122,41 @@ function attachImage(active: boolean) {
   }
 }
 
+function renderPeople(live: boolean) {
+  const people = live ? data.people : [];
+  nodes.peopleCount.textContent = `${people.length} / ${data.max_faces}`;
+  if (!people.length) {
+    const empty = document.createElement('p');
+    empty.textContent = live ? 'Belum ada wajah terdeteksi.' : 'Kamera belum aktif.';
+    nodes.peopleList.replaceChildren(empty);
+    return;
+  }
+  const cards = people.map((person) => {
+    const card = document.createElement('article');
+    card.className = 'person-card';
+    card.dataset.personState = person.state;
+    const heading = document.createElement('div');
+    heading.className = 'person-card-head';
+    const id = document.createElement('span');
+    id.textContent = `PERSON ${String(person.id).padStart(2, '0')}`;
+    const status = document.createElement('span');
+    status.textContent = person.state;
+    heading.append(id, status);
+    const metrics = document.createElement('div');
+    metrics.className = 'person-card-body';
+    const ear = document.createElement('span');
+    ear.textContent = `EAR ${person.ear === null ? '--' : person.ear.toFixed(2)}`;
+    const timer = document.createElement('span');
+    timer.textContent = `${person.closed_duration.toFixed(1)}s`;
+    metrics.append(ear, timer);
+    const signal = document.createElement('small');
+    signal.textContent = person.state === 'RUBBING' ? 'KUCEK MATA' : person.hand_near_eye ? 'TANGAN DEKAT MATA' : person.eyes_closed ? 'MATA TERTUTUP' : 'MATA TERBUKA';
+    card.append(heading, metrics, signal);
+    return card;
+  });
+  nodes.peopleList.replaceChildren(...cards);
+}
+
 function render() {
   const live = connected && (data.state === 'AWAKE' || data.state === 'DROWSY' || data.state === 'RUBBING');
   const danger = live && data.state === 'DROWSY';
@@ -118,6 +164,7 @@ function render() {
   const state: State = connected ? data.state : 'IDLE';
   nodes.app.dataset.state = state;
   attachImage(live);
+  renderPeople(live);
   if ((danger || rubbing) && !muted) startAlarm();
   else if (testTimer === null) stopAlarm();
   const labels: Record<State, [string, string, string, string]> = {
@@ -131,15 +178,18 @@ function render() {
   nodes.headerStatus.textContent = badge;
   nodes.statusCode.textContent = code;
   nodes.statusTitle.textContent = title;
-  nodes.statusDetail.textContent = message || (connected ? detail : 'Backend Python belum terhubung di 127.0.0.1:8000.');
+  const affected = data.people.filter((person) => person.state === state).map((person) => `P${String(person.id).padStart(2, '0')}`);
+  nodes.statusDetail.textContent = message || (connected ? live && data.face_count > 0 ? `${detail} ${data.face_count} orang terdeteksi.` : detail : 'Backend Python belum terhubung di 127.0.0.1:8000.');
   nodes.headerFps.textContent = live ? data.fps.toFixed(0) : '0';
-  nodes.feedLabel.textContent = live ? 'LIVE VIDEO SIGNAL' : 'CAMERA DISCONNECTED';
+  nodes.feedLabel.textContent = live ? `LIVE // ${data.face_count} / ${data.max_faces} FACES` : 'CAMERA DISCONNECTED';
   nodes.cameraTopLabel.textContent = live ? 'CAMERA // LIVE' : 'CAMERA // OFFLINE';
   nodes.frameTime.textContent = live ? `● LIVE ${new Date().toLocaleTimeString('id-ID', { hour12: false })}` : 'NO SIGNAL';
-  nodes.landmarkCount.textContent = live ? `${data.landmark_count} LANDMARKS` : '0 LANDMARKS';
+  nodes.landmarkCount.textContent = live ? `${data.face_count} FACES · ${data.landmark_count} PT` : '0 FACES';
   nodes.cameraResolution.textContent = live ? `${data.frame_width} × ${data.frame_height}` : '— × —';
   nodes.dangerBanner.hidden = !danger;
   nodes.rubbingBanner.hidden = !rubbing;
+  nodes.dangerBanner.textContent = `[!] DROWSINESS DETECTED: ${affected.join(', ')} — WAKE UP!`;
+  nodes.rubbingBanner.textContent = `[!] EYE RUBBING: ${affected.join(', ')} — TAKE A BREAK!`;
   nodes.faceHint.hidden = !live || data.face_detected || rubbing;
   nodes.placeholder.hidden = live;
   nodes.placeholderKicker.textContent = message ? 'SYSTEM ERROR // RETRY AVAILABLE' : state === 'PAUSED' ? 'SESSION PAUSED // CAMERA OFF' : 'SYSTEM IDLE // CAMERA STANDBY';
@@ -150,6 +200,7 @@ function render() {
   nodes.mainAction.disabled = busy;
   nodes.stageStart.disabled = busy;
   nodes.earValue.textContent = live && data.ear !== null ? data.ear.toFixed(2) : '--.--';
+  nodes.focusLabel.textContent = data.primary_person_id === null ? 'EAR ↗' : `P${String(data.primary_person_id).padStart(2, '0')} ↗`;
   nodes.marValue.textContent = live && data.mar !== null ? data.mar.toFixed(2) : '--.--';
   nodes.earBar.style.width = `${Math.min(100, Math.max(0, (data.ear ?? 0) / 0.6 * 100))}%`;
   nodes.earMarker.style.left = `${data.ear_threshold / 0.6 * 100}%`;

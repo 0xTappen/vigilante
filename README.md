@@ -1,6 +1,6 @@
 # VIGILANTE // Real-Time Drowsiness Detector
 
-Sistem deteksi kantuk lokal dengan **Astro** sebagai frontend dan **FastAPI + OpenCV + MediaPipe Face Mesh** sebagai backend computer vision. Webcam hanya dibuka oleh Python setelah tombol Start ditekan. Video beranotasi dikirim melalui MJPEG lokal, dan angka telemetri melalui Server-Sent Events (SSE).
+Sistem deteksi kantuk lokal dengan **Astro** sebagai frontend dan **FastAPI + OpenCV + MediaPipe Face Mesh** sebagai backend computer vision. Webcam hanya dibuka oleh Python setelah tombol Start ditekan. Video beranotasi dikirim melalui MJPEG lokal, dan angka telemetri melalui Server-Sent Events (SSE). Sistem melacak hingga **4 orang** dalam satu frame.
 
 ## Persyaratan
 
@@ -43,13 +43,13 @@ Buka `http://localhost:4321`. API tersedia di `http://127.0.0.1:8000/health` dan
 ## Alur aplikasi
 
 1. **START MONITORING** memanggil `POST /control` dengan `start`; backend membuka kamera dan memproses frame di thread tunggal.
-2. OpenCV membalik frame secara horizontal, MediaPipe mendeteksi wajah, dan NumPy menghitung EAR/MAR memakai koordinat piksel. Kontur hijau atau merah digambar langsung di frame Python. JPEG dari frame tersebut tersedia melalui `GET /video_feed`.
-3. `GET /telemetry` mengirim data setiap 50 ms. Frontend memperbarui status, EAR, MAR, timer, FPS, dan hitungan sesi tanpa memproses gambar.
+2. OpenCV membalik frame secara horizontal, MediaPipe mendeteksi hingga 4 wajah, dan NumPy menghitung EAR/MAR memakai koordinat piksel untuk setiap orang. Tracker mencocokkan posisi wajah antar-frame agar ID sementara `P01`, `P02`, dan seterusnya tetap terhubung ke timer masing-masing. Kontur dan label berwarna digambar pada setiap wajah di Python. JPEG dari frame tersebut tersedia melalui `GET /video_feed`.
+3. `GET /telemetry` mengirim data setiap 50 ms, termasuk daftar `people`, `face_count`, dan `primary_person_id`. Frontend memperbarui kartu setiap orang, EAR/MAR orang yang sedang menjadi fokus, FPS, dan hitungan sesi tanpa memproses gambar. Jika beberapa orang terdeteksi mengantuk, banner menyebut semua ID yang sedang dalam status bahaya.
 4. Kedua mata harus berada di bawah ambang EAR selama durasi pemicu untuk menandai **DROWSY**. Status `EYES // CLOSED` muncul segera saat kedua mata tertutup. MAR di atas ambang selama durasi yang sama atau tiga menguap selesai dalam 60 detik juga memberi peringatan.
 5. MediaPipe Hands memeriksa ujung jari di sekitar mata setiap dua frame. Kontak saja ditandai `HAND // NEAR EYE`; status **RUBBING** dan alarm muncul setelah jari bergerak bolak-balik cukup lama. Kontak tangan juga menunda penghitung mata tertutup agar oklusi tidak dianggap kantuk. Hitungan `EYE RUBS` bertambah satu kali per gerakan kontak berkelanjutan.
 6. **PAUSE / IDLE** menghentikan kamera dan MJPEG; statistik sesi tetap ada. **RESET** mengembalikan hitungan ke nol. Slider dan toggle landmark mengirim `POST /config` langsung.
 
-Rumus EAR: `(|p2-p6| + |p3-p5|) / (2|p1-p4|)`, dirata-ratakan pada kedua mata. MAR: rata-rata tiga jarak vertikal bibir dibagi lebar mulut. Durasi menggunakan `time.monotonic()` agar tidak bergantung pada FPS atau perubahan jam sistem.
+Rumus EAR: `(|p2-p6| + |p3-p5|) / (2|p1-p4|)`, dirata-ratakan pada kedua mata. MAR: rata-rata tiga jarak vertikal bibir dibagi lebar mulut. Durasi menggunakan `time.monotonic()` agar tidak bergantung pada FPS atau perubahan jam sistem. ID orang hanya didasarkan pada posisi wajah dalam video; saat wajah hilang terlalu lama atau orang saling melintas, ID bisa berubah. Ini bukan pengenalan identitas biometrik.
 
 ## Kalibrasi dan batasan
 

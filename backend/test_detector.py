@@ -1,35 +1,39 @@
 import unittest
 
-from detector import DrowsinessDetector, EyeRubTracker
+from detector import EyeRubTracker, PersonMonitor
+from test_multiface import settings, synthetic_face
 
 
 class EyeClosureTests(unittest.TestCase):
     def test_one_closed_eye_does_not_trigger(self):
-        detector = DrowsinessDetector()
-        detector.state = "AWAKE"
-        detector._update_signals(0.18, 0.31, 0.1, 10.0)
-        detector._update_signals(0.18, 0.31, 0.1, 12.0)
-        self.assertFalse(detector.eyes_closed)
-        self.assertEqual(detector.state, "AWAKE")
+        points = synthetic_face(150, 180, True)
+        open_points = synthetic_face(150, 180, False)
+        for index in (362, 385, 387, 263, 373, 380):
+            points[index] = open_points[index]
+        person = PersonMonitor(1, points, 10.0)
+        person.update(points, 10.0, settings(), False, None)
+        person.update(points, 12.0, settings(), False, None)
+        self.assertFalse(person.eyes_closed)
+        self.assertEqual(person.state, "AWAKE")
 
     def test_both_eyes_sustained_trigger_and_recover(self):
-        detector = DrowsinessDetector()
-        detector.state = "AWAKE"
-        detector._update_signals(0.18, 0.20, 0.1, 10.0)
-        detector._update_signals(0.18, 0.20, 0.1, 11.6)
-        self.assertEqual(detector.state, "DROWSY")
-        self.assertEqual(detector.alert_count, 1)
-        detector._update_signals(0.31, 0.32, 0.1, 11.7)
-        self.assertEqual(detector.state, "AWAKE")
+        closed = synthetic_face(150, 180, True)
+        person = PersonMonitor(1, closed, 10.0)
+        person.update(closed, 10.0, settings(), False, None)
+        person.update(closed, 11.6, settings(), False, None)
+        self.assertEqual(person.state, "DROWSY")
+        self.assertEqual(person.alert_count, 1)
+        person.update(synthetic_face(150, 180, False), 11.7, settings(), False, None)
+        self.assertEqual(person.state, "AWAKE")
 
     def test_hand_near_eye_suppresses_occlusion_false_alarm(self):
-        detector = DrowsinessDetector()
-        detector.state = "AWAKE"
-        detector.hand_near_eye = True
-        detector._update_signals(0.10, 0.11, 0.1, 10.0)
-        detector._update_signals(0.10, 0.11, 0.1, 12.0)
-        self.assertEqual(detector.state, "AWAKE")
-        self.assertEqual(detector.closed_duration, 0.0)
+        closed = synthetic_face(150, 180, True)
+        person = PersonMonitor(1, closed, 10.0)
+        person.hand_near_eye = True
+        person.update(closed, 10.0, settings(), False, None)
+        person.update(closed, 12.0, settings(), False, None)
+        self.assertEqual(person.state, "AWAKE")
+        self.assertEqual(person.closed_duration, 0.0)
 
 
 class EyeRubTests(unittest.TestCase):

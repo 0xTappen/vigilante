@@ -1,0 +1,13 @@
+.people-panel{background:#fff;border:3px solid #000;box-shadow:6px 6px #000;margin-top:17px;padding:14px 16px}
+.people-panel .card-title>span:last-child{font-size:12px;background:#38dbff;border:2px solid #000;padding:4px 7px}
+.people-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.people-list>p{grid-column:1/-1;margin:3px 0;color:#555;font:600 10px 'JetBrains Mono',monospace}
+.person-card{border:3px solid #000;background:#f4f3ee;padding:8px;min-width:0}
+.person-card[data-person-state=AWAKE]{background:#00ff66}
+.person-card[data-person-state=RUBBING]{background:#ffe600}
+.person-card[data-person-state=DROWSY]{background:#ff2a2a}
+.person-card-head{display:flex;justify-content:space-between;gap:5px;align-items:center;font:800 10px 'JetBrains Mono',monospace}
+.person-card-head span:last-child{font-size:8px}
+.person-card-body{display:flex;justify-content:space-between;gap:5px;margin-top:7px;font:700 9px 'JetBrains Mono',monospace}
+.person-card small{display:block;margin-top:6px;font:600 8px 'JetBrains Mono',monospace}
+@media(max-width:420px){.people-list{grid-template-columns:1fr}}
